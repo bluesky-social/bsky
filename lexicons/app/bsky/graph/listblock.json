@@ -15,6 +15,10 @@
             "format": "at-uri",
             "description": "Reference (AT-URI) to the mod list record."
           },
+          "includeFollows": {
+            "type": "boolean",
+            "description": "If true, the block also applies to list members that the subscribing account follows. By default, accounts the subscriber follows are exempt from the list block."
+          },
           "createdAt": { "type": "string", "format": "datetime" }
         }
       }

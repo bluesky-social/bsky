@@ -11,7 +11,11 @@
           "type": "object",
           "required": ["list"],
           "properties": {
-            "list": { "type": "string", "format": "at-uri" }
+            "list": { "type": "string", "format": "at-uri" },
+            "includeFollows": {
+              "type": "boolean",
+              "description": "If true, the mute also applies to list members that the requesting account follows. By default, accounts the requester follows are exempt from the list mute. Calling this again for an already muted list updates the setting."
+            }
           }
         }
       }

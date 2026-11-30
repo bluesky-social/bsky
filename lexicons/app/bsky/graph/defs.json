@@ -137,7 +137,15 @@
       "type": "object",
       "properties": {
         "muted": { "type": "boolean" },
+        "mutedIncludesFollows": {
+          "type": "boolean",
+          "description": "Whether the viewer's mute of this list also applies to accounts they follow. Only set when muted is true."
+        },
         "blocked": { "type": "string", "format": "at-uri" },
+        "blockedIncludesFollows": {
+          "type": "boolean",
+          "description": "Whether the viewer's block of this list also applies to accounts they follow, from the includeFollows field of the listblock record. Only set when blocked is set."
+        },
         "referenceListOptOut": {
           "type": "string",
           "format": "at-uri",
