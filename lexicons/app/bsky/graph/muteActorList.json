@@ -14,7 +14,7 @@
             "list": { "type": "string", "format": "at-uri" },
             "includeFollows": {
               "type": "boolean",
-              "description": "If true, the mute also applies to list members that the requesting account follows. By default, accounts the requester follows are exempt from the list mute. Calling this again for an already muted list updates the setting."
+              "description": "If true, the mute also applies to list members that the requesting account follows. By default, accounts the requester follows are exempt from the list mute. For a list that is already muted, an explicit true or false updates the setting, and leaving the field out keeps the current setting."
             }
           }
         }
