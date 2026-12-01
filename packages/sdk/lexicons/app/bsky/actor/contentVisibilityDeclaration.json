@@ -17,6 +17,5 @@
       "description": "A declaration of an account's preferences for appearing in content discovery surfaces."
     }
   },
-  "$type": "com.atproto.lexicon.schema",
   "lexicon": 1
 }
