@@ -64,6 +64,7 @@
     "app.bsky.feed.getLikes",
     "app.bsky.feed.getListFeed",
     "app.bsky.feed.getPostThread",
+    "app.bsky.feed.getPostVersions",
     "app.bsky.feed.getPosts",
     "app.bsky.feed.getQuotes",
     "app.bsky.feed.getRepostedBy",
@@ -127,9 +128,14 @@
     "app.bsky.notification.unregisterPush",
     "app.bsky.notification.updateSeen",
     "app.bsky.richtext.facet",
+    "app.bsky.video.abortUpload",
     "app.bsky.video.defs",
+    "app.bsky.video.finishUpload",
     "app.bsky.video.getJobStatus",
     "app.bsky.video.getUploadLimits",
+    "app.bsky.video.getUploadStatus",
+    "app.bsky.video.startUpload",
+    "app.bsky.video.uploadPart",
     "app.bsky.video.uploadVideo",
     "chat.bsky.actor.declaration",
     "chat.bsky.actor.defs",
@@ -279,9 +285,13 @@
     "com.atproto.sync.subscribeRepos"
   ],
   "resolutions": {
+    "app.bsky.actor.contentVisibilityDeclaration": {
+      "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.actor.contentVisibilityDeclaration",
+      "cid": "bafyreicbu47btc3xv4udarblekcvccvbvbgqlrqfojeucewksm4enbcfle"
+    },
     "app.bsky.actor.defs": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.actor.defs",
-      "cid": "bafyreiehx4vin52pllf6ctb6snn4pto5asolzzfq5gio7i3u77eg34oeqm"
+      "cid": "bafyreie3uuncw2bv7knp3cqsewui4n4urlawoeuassxabqipoldxb2tnoq"
     },
     "app.bsky.actor.getPreferences": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.actor.getPreferences",
@@ -305,7 +315,7 @@
     },
     "app.bsky.actor.profile": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.actor.profile",
-      "cid": "bafyreicxydzixifmkms7d6mndfsq6kdzcajakutdakcaqt2qvgzrscfqcm"
+      "cid": "bafyreig5fsrcj52xhucg7bqxbc3nu2wl7w6233mbnhlcyv36g32uma2uli"
     },
     "app.bsky.actor.putPreferences": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.actor.putPreferences",
@@ -341,7 +351,7 @@
     },
     "app.bsky.authCreatePosts": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.authCreatePosts",
-      "cid": "bafyreihuntnj3ptxgvyuhrbg5p6osumixvopym7qmhfozvvhak4eqwscfq"
+      "cid": "bafyreifg54mwoopfamyo4srf4gty7tiej4h2clczmro4eocwldz7qn3p2e"
     },
     "app.bsky.authDeleteContent": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.authDeleteContent",
@@ -349,7 +359,7 @@
     },
     "app.bsky.authFullApp": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.authFullApp",
-      "cid": "bafyreihvjtbt4xm4rvbck5wzdaodxecqq6t4ne3lcji63a2x7yaypjj4wa"
+      "cid": "bafyreigm7vjffy6asaks6mgjlbmsois3nxczldxc7b2pegnvugeaktjcba"
     },
     "app.bsky.authManageFeedDeclarations": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.authManageFeedDeclarations",
@@ -365,7 +375,7 @@
     },
     "app.bsky.authManageNotifications": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.authManageNotifications",
-      "cid": "bafyreiagate5s2d6tzdgqdyjwhxxlxksbgwpeig6uzjfefwh2qc5luef7e"
+      "cid": "bafyreifmnnt3wv6ocfjyop5w5weedtx5gtcuykafxa7wj6jee5xrktnyhy"
     },
     "app.bsky.authManageProfile": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.authManageProfile",
@@ -373,7 +383,7 @@
     },
     "app.bsky.authViewAll": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.authViewAll",
-      "cid": "bafyreigbz5igyiugtfhfi7uk5ffatjb3m423ba6oe2mr2g6d4qrmab4wke"
+      "cid": "bafyreibcfnrbow6p3hw5zxner2jbdgwdiqead3y5pqfezrwstta5jiww5a"
     },
     "app.bsky.bookmark.createBookmark": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.bookmark.createBookmark",
@@ -469,7 +479,7 @@
     },
     "app.bsky.embed.record": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.embed.record",
-      "cid": "bafyreig7kqu32lllooaykppcwsrbvyrp2pkuufmjalduv6b3gvf5j26kai"
+      "cid": "bafyreifz7sor4mllq4qr6jurueccc4gnl7hzdyygo3zyv2d4pvxaeifkp4"
     },
     "app.bsky.embed.recordWithMedia": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.embed.recordWithMedia",
@@ -481,7 +491,7 @@
     },
     "app.bsky.feed.defs": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.feed.defs",
-      "cid": "bafyreie76dfqnygdyukbmdgcqnbfufx5duq2bwkmle7wwzo3wbdptmld7e"
+      "cid": "bafyreif7uh2dmeaqcatevx726ypeb6nikejz7zxyjupuwtgnjtts5b4ika"
     },
     "app.bsky.feed.describeFeedGenerator": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.feed.describeFeedGenerator",
@@ -501,7 +511,7 @@
     },
     "app.bsky.feed.getAuthorFeed": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.feed.getAuthorFeed",
-      "cid": "bafyreictayk7nnslodm4u6b6d32kmgdsa3d2rllyf5oo2ffgps7ergwmdi"
+      "cid": "bafyreiaisnbepuju5gqsqz255otjyz3bpbrjmgys7nolki2hef4vutptom"
     },
     "app.bsky.feed.getFeed": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.feed.getFeed",
@@ -531,13 +541,17 @@
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.feed.getPostThread",
       "cid": "bafyreifrbtqzngmes4twwgtfqad4vcolcof3o3oqdmsinhp6wwbt5l23lu"
     },
+    "app.bsky.feed.getPostVersions": {
+      "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.feed.getPostVersions",
+      "cid": "bafyreielk5efjlctfpvmlwuoiawpr2nq35iv5bdlmvxulphmcqo7jgv5ym"
+    },
     "app.bsky.feed.getPosts": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.feed.getPosts",
       "cid": "bafyreihzuvfoowcisqdwj3dtay37oz3ctrgq5tmo2dkyaqehwixnp7ntqm"
     },
     "app.bsky.feed.getQuotes": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.feed.getQuotes",
-      "cid": "bafyreib3rnm6qohjk22pg7orrspfvyenutcpdcxvhrfsfqac2g645fywvi"
+      "cid": "bafyreiahzt553ivde2oojblzbx343uchjwka4a22dqjbfncaokn2orzgum"
     },
     "app.bsky.feed.getRepostedBy": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.feed.getRepostedBy",
@@ -605,11 +619,11 @@
     },
     "app.bsky.graph.getFollowers": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.graph.getFollowers",
-      "cid": "bafyreierv27tiobzlp6gvxcly22sc6pt4opbuh4q6l2f3h6drhykb5s7ba"
+      "cid": "bafyreibn5fvyzfbevfg7fyrikvo2if5hczb5vpn2mrvboapefdn6z6q3fi"
     },
     "app.bsky.graph.getFollows": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.graph.getFollows",
-      "cid": "bafyreieajs5563pt6exwgkz2z3lz3l6tpxkvttb2vtbdhgsor7xedq5gtm"
+      "cid": "bafyreidsmxotisgyj3lw5kfsej3gs5fixd27ujp4vjsi5behm2tozhaute"
     },
     "app.bsky.graph.getKnownFollowers": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.graph.getKnownFollowers",
@@ -737,7 +751,7 @@
     },
     "app.bsky.notification.getGroupedNotifications": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.notification.getGroupedNotifications",
-      "cid": "bafyreihlp4gpub6pvz7uf7b6qtch3sghv4m5heqzjaxzg5zuxk2qvltwra"
+      "cid": "bafyreibpnglgftinjqgaydiy2xgnnyet43yg5sw2kshk4uwb5sinmcewtq"
     },
     "app.bsky.notification.getPreferences": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.notification.getPreferences",
@@ -819,6 +833,10 @@
       "uri": "at://did:plc:placeholder00000000000000000000/com.atproto.lexicon.schema/app.bsky.unspecced.getSuggestedFeedsSkeleton",
       "cid": "bafyreihqvsdre7oxhlpl7yucsmpdupwakipyzsu2gjlkbufgmklcgr5cbq"
     },
+    "app.bsky.unspecced.getSuggestedOnboardingUsers": {
+      "uri": "at://did:plc:placeholder00000000000000000000/com.atproto.lexicon.schema/app.bsky.unspecced.getSuggestedOnboardingUsers",
+      "cid": "bafyreieot3hdk6h2enuivlp6m2jivd2y4npwbr4h7nsb3kutvnmtpkubm4"
+    },
     "app.bsky.unspecced.getSuggestedStarterPacks": {
       "uri": "at://did:plc:placeholder00000000000000000000/com.atproto.lexicon.schema/app.bsky.unspecced.getSuggestedStarterPacks",
       "cid": "bafyreih34c76u3vbjaaukyojpsrljslmnptzpnydizyfrjtedzmwosmawy"
@@ -830,6 +848,18 @@
     "app.bsky.unspecced.getSuggestedUsers": {
       "uri": "at://did:plc:placeholder00000000000000000000/com.atproto.lexicon.schema/app.bsky.unspecced.getSuggestedUsers",
       "cid": "bafyreib5qavwbqignxipudnk5jzs2inlkjxosckpxakorbk3erlscfn6ba"
+    },
+    "app.bsky.unspecced.getSuggestedUsersForDiscover": {
+      "uri": "at://did:plc:placeholder00000000000000000000/com.atproto.lexicon.schema/app.bsky.unspecced.getSuggestedUsersForDiscover",
+      "cid": "bafyreienm4jci3ri5umqmdyycpyhtwjbteynqx54tyfjdrilzg6kqr65dm"
+    },
+    "app.bsky.unspecced.getSuggestedUsersForExplore": {
+      "uri": "at://did:plc:placeholder00000000000000000000/com.atproto.lexicon.schema/app.bsky.unspecced.getSuggestedUsersForExplore",
+      "cid": "bafyreidje2onbwlnhm6st54evtxvvsc5n3al4vxq67maah24a2hvwvsd2m"
+    },
+    "app.bsky.unspecced.getSuggestedUsersForSeeMore": {
+      "uri": "at://did:plc:placeholder00000000000000000000/com.atproto.lexicon.schema/app.bsky.unspecced.getSuggestedUsersForSeeMore",
+      "cid": "bafyreidg6zyy4x2cskf7jfdhlmn4nps6ug7tzqhckpx3s264xlxrh5djji"
     },
     "app.bsky.unspecced.getSuggestedUsersSkeleton": {
       "uri": "at://did:plc:placeholder00000000000000000000/com.atproto.lexicon.schema/app.bsky.unspecced.getSuggestedUsersSkeleton",
@@ -871,9 +901,17 @@
       "uri": "at://did:plc:placeholder00000000000000000000/com.atproto.lexicon.schema/app.bsky.unspecced.searchStarterPacksSkeleton",
       "cid": "bafyreibkqk7fts6bxxwb4ogatm7u4ptvzrso3ccm5imysmkecigsq24lhi"
     },
+    "app.bsky.video.abortUpload": {
+      "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.video.abortUpload",
+      "cid": "bafyreibqfjxfg52ptozrogjenfnt3xhsopwvhbb5vytuqmlfgif35iviim"
+    },
     "app.bsky.video.defs": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.video.defs",
-      "cid": "bafyreifr55h6yhrz2myhvrbct7mfumaaiwmdrt6hv72ihmrjchwnegabhi"
+      "cid": "bafyreidjysubxs4pb6mhwqnqatkn63yyb4gncfnuz2tp2nmehtfahqc4ky"
+    },
+    "app.bsky.video.finishUpload": {
+      "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.video.finishUpload",
+      "cid": "bafyreibkwi672vcmoj7g2srh4qw5mnjk4k5vk4yixa4n6awxjls7ku33fq"
     },
     "app.bsky.video.getJobStatus": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.video.getJobStatus",
@@ -882,6 +920,18 @@
     "app.bsky.video.getUploadLimits": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.video.getUploadLimits",
       "cid": "bafyreieita2jpagr3mj7xigas6yigzz4dlgebkv6k6uqwbcs3lgkm3txd4"
+    },
+    "app.bsky.video.getUploadStatus": {
+      "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.video.getUploadStatus",
+      "cid": "bafyreihjq62j34dvtjpfcfavj5wr5c2al6oanx6p6dbvx4yxq64piqx3c4"
+    },
+    "app.bsky.video.startUpload": {
+      "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.video.startUpload",
+      "cid": "bafyreihktde6er4nfntmplc73je45oi3rspux5vb2foqdbhzyh6l645zi4"
+    },
+    "app.bsky.video.uploadPart": {
+      "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.video.uploadPart",
+      "cid": "bafyreiea626jdt5kohj4vpwbusa2jhhbx34cpoiukirtrp6yv7hlcqcrae"
     },
     "app.bsky.video.uploadVideo": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.video.uploadVideo",
@@ -909,7 +959,7 @@
     },
     "chat.bsky.authFullChatClient": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/chat.bsky.authFullChatClient",
-      "cid": "bafyreibnfw6z4hqugl6aakswxppudyjm7agxk26tpwyufvlbgskwkcprsi"
+      "cid": "bafyreifyr5zgok23wyszdeqgf344vebdtcxrlpalxa5zlj7fjb7ssyyjze"
     },
     "chat.bsky.convo.acceptConvo": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/chat.bsky.convo.acceptConvo",
@@ -926,10 +976,6 @@
     "chat.bsky.convo.deleteMessageForSelf": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/chat.bsky.convo.deleteMessageForSelf",
       "cid": "bafyreifr2uytolsji26krhhnbyeweloqz4hkcdlabrfv6pf6x642qq4jwu"
-    },
-    "chat.bsky.convo.exportAccountData": {
-      "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/chat.bsky.convo.exportAccountData",
-      "cid": "bafyreihfj5irzczzucyvft5rovam7cjh6ga7t4sxkxrlrpeeamxotqemmu"
     },
     "chat.bsky.convo.getConvo": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/chat.bsky.convo.getConvo",
@@ -1477,15 +1523,15 @@
     },
     "tools.ozone.moderation.defs": {
       "uri": "at://did:plc:placeholder00000000000000000000/com.atproto.lexicon.schema/tools.ozone.moderation.defs",
-      "cid": "bafyreihfuu5u5uiub2xvzt56re4pxor2mx7aoukt5kkvv65rfdvazyvn5e"
+      "cid": "bafyreibcg3sbvmdyegzpglbukhxmmqalwuplg37btnhsgkox337n3zjvbm"
     },
     "tools.ozone.queue.defs": {
       "uri": "at://did:plc:placeholder00000000000000000000/com.atproto.lexicon.schema/tools.ozone.queue.defs",
-      "cid": "bafyreifjvwkbrcqtxhcrkzinmsryexnzm3ug7lgpatlmshl6nppl6alaou"
+      "cid": "bafyreifkrs2lqxc5y5gcp6suxznxkj6yxjkqogsy72of4tdpebdntcsu2q"
     },
     "tools.ozone.report.defs": {
       "uri": "at://did:plc:placeholder00000000000000000000/com.atproto.lexicon.schema/tools.ozone.report.defs",
-      "cid": "bafyreihllyf6nfscco67kl3qvjm2zju3egn4tye3ncgm7yn3mqxdu7mjbi"
+      "cid": "bafyreifhflu2ksuugew7swcz3gcyyztzxuqtyd5caxbhr5pvua55pb5xxu"
     },
     "tools.ozone.team.defs": {
       "uri": "at://did:plc:placeholder00000000000000000000/com.atproto.lexicon.schema/tools.ozone.team.defs",
