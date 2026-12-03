@@ -1,5 +1,11 @@
 # @atproto/api
 
+## 1.6.0
+
+### Minor Changes
+
+- [#114](https://github.com/bluesky-social/bsky/pull/114) [`766b1bf`](https://github.com/bluesky-social/bsky/commit/766b1bf2e23ab68034f2220851c0cc55160a2d90) Thanks [@mozzius](https://github.com/mozzius)! - Sync vendored lexicons with the network, including `editedAt` on post views, `getPostVersions`, new video upload endpoints, updated ozone report and queue definitions, and the expanded `authFullApp` and `authViewAll` permission sets.
+
 ## 1.5.3
 
 ### Patch Changes
