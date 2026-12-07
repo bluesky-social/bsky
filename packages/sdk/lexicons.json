@@ -291,7 +291,7 @@
     },
     "app.bsky.actor.defs": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.actor.defs",
-      "cid": "bafyreie3uuncw2bv7knp3cqsewui4n4urlawoeuassxabqipoldxb2tnoq"
+      "cid": "bafyreihekozfsdiltofdrznw65sk5vgidfqrxue5h7uc4rx2gozvfoulme"
     },
     "app.bsky.actor.getPreferences": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.actor.getPreferences",

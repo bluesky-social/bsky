@@ -12,6 +12,7 @@ import {
   removeLabeler,
   setAdultContentEnabled,
   setContentLabelPref,
+  setHidePostViewCounts,
   setInterestsPref,
   setIsBetaUser,
   updatePreferences,
@@ -535,6 +536,59 @@ describe('updatePreferences round-trip', () => {
     const prefs = await client.call(getPreferences)
     expect(prefs.bskyAppState.isBetaUser).toBe(true)
     expect(prefs.bskyAppState.queuedNudges).toEqual(['keepme'])
+  })
+})
+
+describe('post view count preference', () => {
+  it('shows counts by default and persists both boolean values', async () => {
+    let stored: unknown[] = []
+    const { client } = fakeClient({
+      'app.bsky.actor.getPreferences': () => ({ preferences: stored }),
+      'app.bsky.actor.putPreferences': ({ body }) => {
+        stored = (body as { preferences: unknown[] }).preferences
+        return {}
+      },
+    })
+
+    expect(
+      (await client.call(getPreferences)).bskyAppState.hidePostViewCounts,
+    ).toBeUndefined()
+    await client.call(setHidePostViewCounts, true)
+    expect(
+      (await client.call(getPreferences)).bskyAppState.hidePostViewCounts,
+    ).toBe(true)
+    await client.call(setHidePostViewCounts, false)
+    expect(
+      (await client.call(getPreferences)).bskyAppState.hidePostViewCounts,
+    ).toBe(false)
+  })
+
+  it('preserves unrelated preferences and concurrent app-state updates', async () => {
+    let stored: unknown[] = [
+      { $type: 'app.bsky.actor.defs#savedFeedsPrefV2', items: [] },
+      {
+        $type: 'app.bsky.actor.defs#bskyAppStatePref',
+        queuedNudges: ['keepme'],
+      },
+      { $type: 'app.bsky.actor.defs#interestsPref', tags: ['art'] },
+    ]
+    const { client } = fakeClient({
+      'app.bsky.actor.getPreferences': () => ({ preferences: stored }),
+      'app.bsky.actor.putPreferences': ({ body }) => {
+        stored = (body as { preferences: unknown[] }).preferences
+        return {}
+      },
+    })
+
+    await Promise.all([
+      client.call(setHidePostViewCounts, true),
+      client.call(setIsBetaUser, true),
+    ])
+    const prefs = await client.call(getPreferences)
+    expect(prefs.bskyAppState.hidePostViewCounts).toBe(true)
+    expect(prefs.bskyAppState.isBetaUser).toBe(true)
+    expect(prefs.bskyAppState.queuedNudges).toEqual(['keepme'])
+    expect(prefs.interests.tags).toEqual(['art'])
   })
 })
 
