@@ -430,6 +430,9 @@ export const getPreferences: Action<
       queuedNudges: bskyAppState?.queuedNudges ?? [],
       activeProgressGuide: bskyAppState?.activeProgressGuide,
       nuxs: bskyAppState?.nuxs ?? [],
+      ...(bskyAppState?.hidePostViewCounts !== undefined && {
+        hidePostViewCounts: bskyAppState.hidePostViewCounts,
+      }),
       // only present when set (old agent.ts:659-661)
       ...(bskyAppState?.isBetaUser !== undefined && {
         isBetaUser: bskyAppState.isBetaUser,
@@ -1122,6 +1125,26 @@ export const setIsBetaUser: Action<boolean, void> = prefsUpdater(
         isBetaUser,
       }),
     ]
+  },
+)
+
+/**
+ * Set whether the app hides post view counts.
+ */
+export const setHidePostViewCounts: Action<boolean, void> = prefsUpdater(
+  (hidePostViewCounts) => (prefs) => {
+    const existing = prefs.find((p) =>
+      is$typedObject(p, bskyAppStatePref.$type),
+    )
+
+    if (existing) {
+      return prefs.map((p) =>
+        is$typedObject(p, bskyAppStatePref.$type)
+          ? { ...p, hidePostViewCounts }
+          : p,
+      )
+    }
+    return [...prefs, bskyAppStatePref.$build({ hidePostViewCounts })]
   },
 )
 
