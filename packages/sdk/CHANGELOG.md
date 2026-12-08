@@ -1,5 +1,11 @@
 # @atproto/api
 
+## 1.7.0
+
+### Minor Changes
+
+- [#124](https://github.com/bluesky-social/bsky/pull/124) [`67f3069`](https://github.com/bluesky-social/bsky/commit/67f306963d12588589443b1b674b38964f1e88a2) Thanks [@ds-boyce](https://github.com/ds-boyce)! - Add the account-level hidePostViewCounts app-state preference and a setter that preserves other preferences.
+
 ## 1.6.0
 
 ### Minor Changes
