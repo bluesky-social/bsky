@@ -55,11 +55,10 @@
             "maxLength": 8,
             "items": { "type": "string", "maxLength": 640, "maxGraphemes": 64 }
           },
-          "topics": {
-            "type": "array",
-            "description": "Topics selected by the post author. Only the first topic is currently used.",
-            "maxLength": 3,
-            "items": { "type": "ref", "ref": "#topic" }
+          "topic": {
+            "type": "ref",
+            "ref": "#topic",
+            "description": "The author-selected topic of the post."
           },
           "createdAt": {
             "type": "string",

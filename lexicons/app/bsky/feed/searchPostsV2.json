@@ -83,7 +83,7 @@
               "maxLength": 1000,
               "maxGraphemes": 100
             },
-            "description": "Include posts that declare any of these topics."
+            "description": "Include posts whose declared topic matches any of these values."
           },
           "excludeAuthors": {
             "type": "array",
