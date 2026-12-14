@@ -1,5 +1,11 @@
 # @atproto/api
 
+## 1.8.0
+
+### Minor Changes
+
+- [#131](https://github.com/bluesky-social/bsky/pull/131) [`d6386cd`](https://github.com/bluesky-social/bsky/commit/d6386cd19f43d8ffb825af90a652f8c0fa1a69d7) Thanks [@estrattonbailey](https://github.com/estrattonbailey)! - Sync vendored lexicons for author-selected post topics: `topic` on `app.bsky.feed.post` and `app.bsky.draft.defs#draftPost`, the `topics` filter on `app.bsky.feed.searchPostsV2`, the new `app.bsky.feed.searchTopics` query, and its inclusion in the `authFullApp` and `authViewAll` permission sets.
+
 ## 1.7.0
 
 ### Minor Changes
