@@ -1,3 +1,4 @@
+import { type AtIdentifierString, AtUri } from '@atproto/syntax'
 import {
   type View as EmbedRecordView,
   view as embedRecordView,
@@ -18,6 +19,16 @@ import {
   type LabelValueDefinitionFlag,
   type ModerationBehavior,
 } from './types.js'
+
+/**
+ * The account that owns a record: the repo in its URI, or the author of a
+ * record in a permissioned space (where the URI's host is the space). May be
+ * a handle for handle-based URIs.
+ */
+export function recordOwner(uri: string): AtIdentifierString {
+  const urip = new AtUri(uri)
+  return urip.authorDid ?? urip.hostname
+}
 
 function isObject(v: unknown): v is Record<string, unknown> {
   return v != null && typeof v === 'object'

@@ -1,4 +1,4 @@
-import { AtUri, isDidIdentifier } from '@atproto/syntax'
+import { isDidIdentifier } from '@atproto/syntax'
 import type { ProfileViewBasic } from '../../lexicons/app/bsky/actor/defs.defs.js'
 import { ModerationDecision } from '../decision.js'
 import { matchMuteWords } from '../mutewords.js'
@@ -7,6 +7,7 @@ import {
   type ModerationOpts,
   type ModerationSubjectExternalView,
 } from '../types.js'
+import { recordOwner } from '../util.js'
 import { decideAccount } from './account.js'
 import { decideProfile } from './profile.js'
 
@@ -26,7 +27,7 @@ export function decideViewExternal(
    */
   const ownerUri = subject.associatedRefs?.[0]?.uri
   if (ownerUri) {
-    const ownerDid = new AtUri(ownerUri).hostname
+    const ownerDid = recordOwner(ownerUri)
     if (isDidIdentifier(ownerDid)) {
       acc.setDid(ownerDid)
       acc.setIsMe(ownerDid === opts.userDid)

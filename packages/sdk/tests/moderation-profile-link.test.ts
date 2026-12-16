@@ -141,6 +141,17 @@ describe('moderateProfileLink', () => {
     expect(res.isMe).toBe(false)
   })
 
+  it('treats the author of a permissioned space link record as its owner', () => {
+    const res = moderateProfileLink(
+      linkView({
+        uri: `at:space/did:web:space.test/com.example.space/self/${OWNER_DID}/app.bsky.actor.link/3m2lp5zsc7422`,
+      }),
+      { ...opts, userDid: OWNER_DID },
+    )
+    expect(res.did).toBe(OWNER_DID)
+    expect(res.isMe).toBe(true)
+  })
+
   it('does not treat a handle-based record URI as an owner DID', () => {
     const uri = 'at://bob.test/app.bsky.actor.link/3m2lp5zsc7422' as const
     const res = moderateProfileLink(

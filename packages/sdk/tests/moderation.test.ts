@@ -5,6 +5,7 @@ import {
   interpretLabelValueDefinition,
   moderatePost,
   moderateProfile,
+  moderateUserList,
 } from '../src/moderation/index.js'
 import { mock } from '../src/moderation/mock.js'
 import './util/moderation-behavior.js'
@@ -745,5 +746,23 @@ describe('Moderation', () => {
     expect(res.ui('contentList')).toBeModerationResult(['filter'])
     expect(res.ui('contentView')).toBeModerationResult([])
     expect(res.ui('contentMedia')).toBeModerationResult(['blur', 'noOverride'])
+  })
+
+  it('Attributes a list in a permissioned space to its author', () => {
+    const list = mock.listViewBasic({ name: 'Space list' })
+    list.uri =
+      'at:space/did:web:space.test/com.example.space/self/did:web:alice.test/app.bsky.graph.list/fake'
+    const res = moderateUserList(list, {
+      userDid: 'did:web:alice.test',
+      prefs: {
+        adultContentEnabled: false,
+        labels: {},
+        labelers: [],
+        hiddenPosts: [],
+        mutedWords: [],
+      },
+    })
+    expect(res.did).toBe('did:web:alice.test')
+    expect(res.isMe).toBe(true)
   })
 })
