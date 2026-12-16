@@ -6,7 +6,7 @@ import {
   type DidString,
   XrpcResponseError,
 } from '@atproto/lex'
-import { AtUri, type AtUriString, currentDatetimeString } from '@atproto/syntax'
+import { type AtUriString, currentDatetimeString } from '@atproto/syntax'
 import {
   $type as profileType,
   type Main as ProfileRecord,
@@ -20,6 +20,7 @@ import {
 import { main as repostRecord } from '../lexicons/app/bsky/feed/repost.defs.js'
 import { main as followRecord } from '../lexicons/app/bsky/graph/follow.defs.js'
 import type { Main as StrongRef } from '../lexicons/com/atproto/repo/strongRef.defs.js'
+import { parseRepoRecordUri } from './util.js'
 
 type PostInput = Omit<PostRecord, '$type' | 'createdAt'> & {
   createdAt?: DatetimeString
@@ -45,7 +46,7 @@ export const deletePost: Action<AtUriString, void> = async (
   client,
   postUri,
 ) => {
-  const urip = new AtUri(postUri)
+  const urip = parseRepoRecordUri(postUri)
   await client.delete(postRecord, {
     rkey: urip.rkeySafe,
     // delete must target the record's own DID, which may differ from
@@ -81,7 +82,7 @@ export const deleteLike: Action<AtUriString, void> = async (
   client,
   likeUri,
 ) => {
-  const urip = new AtUri(likeUri)
+  const urip = parseRepoRecordUri(likeUri)
   await client.delete(likeRecord, {
     rkey: urip.rkeySafe,
     // delete must target the record's own DID.
@@ -116,7 +117,7 @@ export const deleteRepost: Action<AtUriString, void> = async (
   client,
   repostUri,
 ) => {
-  const urip = new AtUri(repostUri)
+  const urip = parseRepoRecordUri(repostUri)
   await client.delete(repostRecord, {
     rkey: urip.rkeySafe,
     // delete must target the record's own DID.
@@ -147,7 +148,7 @@ export const deleteFollow: Action<AtUriString, void> = async (
   client,
   followUri,
 ) => {
-  const urip = new AtUri(followUri)
+  const urip = parseRepoRecordUri(followUri)
   await client.delete(followRecord, {
     rkey: urip.rkeySafe,
     // delete must target the record's own DID.

@@ -26,7 +26,9 @@ export function decideViewExternal(
    */
   const ownerUri = subject.associatedRefs?.[0]?.uri
   if (ownerUri) {
-    const ownerDid = new AtUri(ownerUri).hostname
+    const ownerAtUri = new AtUri(ownerUri)
+    // A record in a permissioned space is owned by its author, not the space
+    const ownerDid = ownerAtUri.authorDid ?? ownerAtUri.hostname
     if (isDidIdentifier(ownerDid)) {
       acc.setDid(ownerDid)
       acc.setIsMe(ownerDid === opts.userDid)

@@ -35,7 +35,9 @@ export function decideUserList(
     )
   }
 
-  const creatorDid = new AtUri(subject.uri).hostname
+  const listUri = new AtUri(subject.uri)
+  // A list in a permissioned space was created by its author, not the space
+  const creatorDid = listUri.authorDid ?? listUri.hostname
   acc.setDid(creatorDid)
   acc.setIsMe(creatorDid === opts.userDid)
   if (subject.labels?.length) {
