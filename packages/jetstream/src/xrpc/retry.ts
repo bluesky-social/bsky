@@ -1,7 +1,7 @@
 import {
-  RETRYABLE_HTTP_STATUS_CODES,
   XrpcFetchError,
   XrpcResponseError,
+  isRetryableHttpStatus,
 } from '@atproto/lex'
 
 export type RetryTarget =
@@ -41,7 +41,7 @@ export function resolveRetry(policy?: RetryPolicy): ResolvedRetry {
 }
 
 export function isRetryableStatus(status: number | undefined): boolean {
-  return status !== undefined && RETRYABLE_HTTP_STATUS_CODES.has(status)
+  return status !== undefined && isRetryableHttpStatus(status)
 }
 
 export function isAbortError(err: unknown): boolean {
