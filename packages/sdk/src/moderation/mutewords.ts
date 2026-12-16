@@ -33,6 +33,24 @@ const LANGUAGE_EXCEPTIONS = [
   'vi', // Vietnamese
 ]
 
+type PreparedMutedWord = {
+  /** The `value` this entry was prepared from. */
+  source: string
+  value: string
+  hasPunctuationOrSpace?: boolean
+}
+
+/*
+ * Callers pass the same `prefs.mutedWords` array for every post they moderate,
+ * so the work that only depends on a muted word's `value` is cached per array
+ * and position. Each entry is checked against the word's current `value`
+ * before use, so words edited, added or removed in place are prepared again
+ * rather than read stale. `targets`, `actorTarget` and `expiresAt` are read
+ * live on every call, and expiry is compared against the clock read once per
+ * call.
+ */
+const preparedMutedWords = new WeakMap<MutedWord[], PreparedMutedWord[]>()
+
 export type MuteWordMatch = {
   /**
    * The `app.bsky.actor.defs.MutedWord` that matched.
@@ -89,11 +107,33 @@ export function matchMuteWords({
     punctuationVariants?: string[] | null
   }[] = []
 
-  outer: for (const muteWord of mutedWords) {
-    const mutedWord = muteWord.value.toLowerCase()
+  let prepared = preparedMutedWords.get(mutedWords)
+  if (!prepared) {
+    prepared = []
+    preparedMutedWords.set(mutedWords, prepared)
+  } else if (prepared.length > mutedWords.length) {
+    // The array shrank in place; don't keep removed words alive.
+    prepared.length = mutedWords.length
+  }
+  // Read lazily, and at most once, so lists without expiring words skip it.
+  let now: string | undefined
+
+  outer: for (let m = 0; m < mutedWords.length; m++) {
+    const muteWord = mutedWords[m]
+    let preparedWord = prepared[m]
+    if (!preparedWord || preparedWord.source !== muteWord.value) {
+      preparedWord = prepared[m] = {
+        source: muteWord.value,
+        value: muteWord.value.toLowerCase(),
+      }
+    }
+    const mutedWord = preparedWord.value
 
     // expired, ignore
-    if (muteWord.expiresAt && muteWord.expiresAt < currentDatetimeString())
+    if (
+      muteWord.expiresAt &&
+      muteWord.expiresAt < (now ??= currentDatetimeString())
+    )
       continue
 
     if (
@@ -123,7 +163,8 @@ export function matchMuteWords({
     }
     // any muted phrase with space or punctuation
     if (
-      REGEX.PUNCTUATION_OR_SPACE.test(mutedWord) &&
+      (preparedWord.hasPunctuationOrSpace ??=
+        REGEX.PUNCTUATION_OR_SPACE.test(mutedWord)) &&
       postText.includes(mutedWord)
     ) {
       matches.push({ word: muteWord, predicate: muteWord.value })
