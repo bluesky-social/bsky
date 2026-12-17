@@ -1,5 +1,11 @@
 # @atproto/api
 
+## 2.0.1
+
+### Patch Changes
+
+- [#137](https://github.com/bluesky-social/bsky/pull/137) [`54361bc`](https://github.com/bluesky-social/bsky/commit/54361bce6296160fee0f836b992013e9cdf40b75) Thanks [@estrattonbailey](https://github.com/estrattonbailey)! - Sync installed lexicons with the canonical schemas, including profile banners, external embed validation errors, recommendation IDs, and the post view-count description.
+
 ## 2.0.0
 
 ### Major Changes
