@@ -28,7 +28,7 @@
         "encoding": "application/json",
         "schema": {
           "type": "object",
-          "required": ["items", "recIdStr", "feedUri", "feedDid"],
+          "required": ["items", "recIdStr"],
           "properties": {
             "items": {
               "type": "array",
