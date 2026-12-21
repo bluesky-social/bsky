@@ -278,6 +278,52 @@ describe('RichText#insert w/fat unicode', () => {
       ),
     ).toEqual('three👨‍👩‍👧‍👧')
   })
+
+  it('correctly adjusts facets when inserting multi-byte unicode before a facet', () => {
+    const output = input.clone().insert(0, '🔥 日本語 ')
+    expect(output.text).toEqual('🔥 日本語 one👨‍👩‍👧‍👧 two👨‍👩‍👧‍👧 three👨‍👩‍👧‍👧')
+    expect(
+      output.unicodeText.slice(
+        output.facets?.[0].index.byteStart,
+        output.facets?.[0].index.byteEnd,
+      ),
+    ).toEqual('one👨‍👩‍👧‍👧')
+    expect(
+      output.unicodeText.slice(
+        output.facets?.[1].index.byteStart,
+        output.facets?.[1].index.byteEnd,
+      ),
+    ).toEqual('two👨‍👩‍👧‍👧')
+    expect(
+      output.unicodeText.slice(
+        output.facets?.[2].index.byteStart,
+        output.facets?.[2].index.byteEnd,
+      ),
+    ).toEqual('three👨‍👩‍👧‍👧')
+  })
+
+  it('correctly adjusts facets when inserting multi-byte unicode inside a facet', () => {
+    const output = input.clone().insert(3, '🔥')
+    expect(output.text).toEqual('one🔥👨‍👩‍👧‍👧 two👨‍👩‍👧‍👧 three👨‍👩‍👧‍👧')
+    expect(
+      output.unicodeText.slice(
+        output.facets?.[0].index.byteStart,
+        output.facets?.[0].index.byteEnd,
+      ),
+    ).toEqual('one🔥👨‍👩‍👧‍👧')
+    expect(
+      output.unicodeText.slice(
+        output.facets?.[1].index.byteStart,
+        output.facets?.[1].index.byteEnd,
+      ),
+    ).toEqual('two👨‍👩‍👧‍👧')
+    expect(
+      output.unicodeText.slice(
+        output.facets?.[2].index.byteStart,
+        output.facets?.[2].index.byteEnd,
+      ),
+    ).toEqual('three👨‍👩‍👧‍👧')
+  })
 })
 
 describe('RichText#delete', () => {
