@@ -411,3 +411,53 @@ it('return() settles in-flight prefetches without hanging (no leaked pumps)', as
   await gen.return(undefined) // must resolve, not deadlock
   expect((await gen.next()).done).toBe(true)
 })
+
+it('aborts retrying prefetched tails when the head fails with a non-retryable error', async () => {
+  // Block 0 fails permanently (404) while prefetched block 1 hits a retryable
+  // 503 under the default infinite retry policy. Teardown must abort block 1
+  // instead of hanging forever in drainAll().
+  let tailAborted = false
+  const fetchImpl = (async (url: string | URL, init?: RequestInit) => {
+    const u = String(url)
+    if (u.includes('blockIndex=0')) {
+      return new Response('missing', { status: 404 })
+    }
+    init?.signal?.addEventListener('abort', () => {
+      tailAborted = true
+    })
+    return new Response('busy', { status: 503 })
+  }) as unknown as typeof fetch
+
+  await expect(
+    collect(
+      blockSource({
+        host: 'https://h',
+        entries: [blocksEntry(0, 'a.jss', 2)],
+        fetchImpl,
+        blockConcurrency: 2,
+        retry: { baseDelayMs: 50, maxDelayMs: 50 },
+      }),
+    ),
+  ).rejects.toThrow(/404|failed/i)
+  expect(tailAborted).toBe(true)
+})
+
+it('clamps non-positive HWM bytes to avoid deadlocking the pump', async () => {
+  const fetchImpl = makeFetch({
+    blockFrame: (seg, idx) => enc(`${seg}#${idx}`),
+    segmentBody: () => [],
+  })
+  const chunks = await collect(
+    blockSource({
+      host: 'https://h',
+      entries: [blocksEntry(0, 'a.jss', 2)],
+      fetchImpl,
+      outstandingHwmBytes: 0,
+      tailHwmBytes: 0,
+    }),
+  )
+  expect(chunks.map((c) => new TextDecoder().decode(c.frame))).toEqual([
+    'a.jss#0',
+    'a.jss#1',
+  ])
+})

@@ -47,8 +47,8 @@ export async function* blockSource(
 ): AsyncGenerator<BlockChunk> {
   const { host, entries, fetchImpl, signal } = opts
   const retry = opts.retry
-  const outstandingHwm = opts.outstandingHwmBytes ?? DEFAULT_HWM
-  const tailHwm = opts.tailHwmBytes ?? DEFAULT_HWM
+  const outstandingHwm = Math.max(1, opts.outstandingHwmBytes ?? DEFAULT_HWM)
+  const tailHwm = Math.max(1, opts.tailHwmBytes ?? DEFAULT_HWM)
   const maxBlocks = Math.max(1, opts.blockConcurrency ?? 4)
 
   // Flatten the plan into an ordered list of downloads (unit = segment | block).
@@ -72,13 +72,24 @@ export async function* blockSource(
     }
   }
 
+  if (signal?.aborted) return
+  if (downloads.length === 0) return
+
+  // Internal AbortController lets teardown cancel prefetched tails immediately
+  // on early consumer exit or head failure (otherwise a tail retrying under the
+  // default infinite retry policy would hang drainAll() indefinitely).
+  const ac = new AbortController()
+  const internalSignal = ac.signal
+  const onExternalAbort = () => ac.abort(signal?.reason)
+  signal?.addEventListener('abort', onExternalAbort, { once: true })
+
   // Ordered frames for a single download. A download error propagates (not
   // swallowed): it surfaces out of the head's drain() at the correct ordered
   // position, so the consumer can recover without a gap.
   async function* framesOf(d: Download): AsyncGenerator<Uint8Array> {
     if (d.kind === 'segment') {
       yield* streamSegmentFrames(
-        streamSegment(host, d.entry.name, fetchImpl, signal, retry),
+        streamSegment(host, d.entry.name, fetchImpl, internalSignal, retry),
       )
     } else {
       yield await getBlock(
@@ -86,7 +97,7 @@ export async function* blockSource(
         d.entry.name,
         d.blockIndex,
         fetchImpl,
-        signal,
+        internalSignal,
         retry,
       )
     }
@@ -138,9 +149,10 @@ export async function* blockSource(
           this.#notify()
           // HWM: stop reading ahead while the buffer is full; resume when
           // drain() consumes bytes. Observe abort so this can't spin forever.
-          while (this.#bytes >= this.#limitBytes && !signal?.aborted) {
+          while (this.#bytes >= this.#limitBytes && !internalSignal.aborted) {
             await this.#wait()
           }
+          if (internalSignal.aborted) break
         }
       } catch (e) {
         // Stored here so the pump promise never rejects unhandled; drain()
@@ -178,6 +190,7 @@ export async function* blockSource(
     // download error must not surface (it would mask the head's in-order
     // error or leak unhandled); the head surfaces its error via drain().
     async settle(): Promise<void> {
+      this.#notify()
       try {
         for await (const _f of this.drain()) {
           void _f
@@ -188,9 +201,6 @@ export async function* blockSource(
       await this.#pump
     }
   }
-
-  if (signal?.aborted) return
-  if (downloads.length === 0) return
 
   // Ordered prefetch window. window[0] is the head: it drains and emits fully
   // before being dequeued, so only the plan-earliest remaining download
@@ -234,14 +244,14 @@ export async function* blockSource(
   fill()
   try {
     while (window.length > 0) {
-      if (signal?.aborted) return
+      if (internalSignal.aborted) return
       const head = window[0]
       // Refill BEFORE draining so prefetches for the slots behind the head
       // are already in flight while the head streams.
       fill()
       try {
         for await (const frame of head.drain()) {
-          if (signal?.aborted) return
+          if (internalSignal.aborted) return
           yield { entryIndex: head.d.entryIndex, entry: head.d.entry, frame }
         }
       } catch (err) {
@@ -266,9 +276,11 @@ export async function* blockSource(
     }
   } finally {
     // Runs on every exit — completion, abort, head error, and consumer
-    // abandonment (an early return()/throw from the caller). Settling every
-    // in-flight prefetch keeps pumps from suspending forever at their HWM
-    // and leaking their response bodies.
+    // abandonment (an early return()/throw from the caller). Abort in-flight
+    // prefetches first so retrying tails exit promptly instead of hanging
+    // teardown, then settle every pump so none reject unhandled.
+    ac.abort()
+    signal?.removeEventListener('abort', onExternalAbort)
     await drainAll()
   }
 }
