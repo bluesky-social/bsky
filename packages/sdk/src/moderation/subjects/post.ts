@@ -370,35 +370,19 @@ function matchAllMuteWords(
       }
     }
     // quote post with media
-    else if (
-      is$typedObject(embed, EmbedRecordWithMedia.view.$type) &&
-      is$typedObject(embed.record.record, EmbedRecord.viewRecord.$type)
-    ) {
-      const embedAuthor = embed.record.record.author
+    else if (is$typedObject(embed, EmbedRecordWithMedia.view.$type)) {
+      if (is$typedObject(embed.record.record, EmbedRecord.viewRecord.$type)) {
+        const embedAuthor = embed.record.record.author
 
-      // quoted post text
-      if (FeedPost.$isTypeOf(embed.record.record.value)) {
-        const post = embed.record.record.value as FeedPost.Main
-        const matches = matchMuteWords({
-          mutedWords,
-          text: post.text,
-          facets: post.facets,
-          outlineTags: post.tags,
-          languages: post.langs,
-          actor: embedAuthor,
-        })
-        if (matches) {
-          return matches
-        }
-      }
-
-      // quoted post images
-      if (is$typedObject(embed.media, EmbedImages.view.$type)) {
-        for (const image of embed.media.images) {
+        // quoted post text
+        if (FeedPost.$isTypeOf(embed.record.record.value)) {
+          const post = embed.record.record.value as FeedPost.Main
           const matches = matchMuteWords({
             mutedWords,
-            text: image.alt,
-            languages: subjectPost ? subjectPost.langs : [],
+            text: post.text,
+            facets: post.facets,
+            outlineTags: post.tags,
+            languages: post.langs,
             actor: embedAuthor,
           })
           if (matches) {
@@ -407,7 +391,22 @@ function matchAllMuteWords(
         }
       }
 
-      // quoted post gallery
+      // post images
+      if (is$typedObject(embed.media, EmbedImages.view.$type)) {
+        for (const image of embed.media.images) {
+          const matches = matchMuteWords({
+            mutedWords,
+            text: image.alt,
+            languages: subjectPost ? subjectPost.langs : [],
+            actor: postAuthor,
+          })
+          if (matches) {
+            return matches
+          }
+        }
+      }
+
+      // post gallery
       if (is$typedObject(embed.media, EmbedGallery.view.$type)) {
         for (const item of embed.media.items) {
           if (is$typedObject(item, EmbedGallery.viewImage.$type)) {
@@ -415,7 +414,7 @@ function matchAllMuteWords(
               mutedWords,
               text: item.alt,
               languages: subjectPost ? subjectPost.langs : [],
-              actor: embedAuthor,
+              actor: postAuthor,
             })
             if (matches) {
               return matches
@@ -430,7 +429,7 @@ function matchAllMuteWords(
           mutedWords,
           text: external.title + ' ' + external.description,
           languages: [],
-          actor: embedAuthor,
+          actor: postAuthor,
         })
         if (matches) {
           return matches
