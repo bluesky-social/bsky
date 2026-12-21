@@ -78,4 +78,40 @@ describe('streamSegmentFrames', () => {
       expect(eq(frames[i], expected[i]), `frame ${i} mismatch`).toBe(true)
     }
   })
+
+  it('closes the upstream async iterator when stopping before the trailing footer', async () => {
+    const h = readSealedHeader(seal)
+    let closed = false
+    async function* splitAtFooter(): AsyncGenerator<Uint8Array> {
+      try {
+        yield seal.subarray(0, h.footerOffset)
+        yield seal.subarray(h.footerOffset)
+      } finally {
+        closed = true
+      }
+    }
+
+    const frames = await collect(streamSegmentFrames(splitAtFooter()))
+    expect(frames.length).toBe(h.blockCount)
+    expect(closed).toBe(true)
+  })
+
+  it('closes the upstream async iterator when the consumer stops early', async () => {
+    let closed = false
+    async function* tracked(): AsyncGenerator<Uint8Array> {
+      try {
+        for (let i = 0; i < seal.length; i += 64) {
+          yield seal.subarray(i, Math.min(i + 64, seal.length))
+        }
+      } finally {
+        closed = true
+      }
+    }
+
+    const gen = streamSegmentFrames(tracked())
+    const first = await gen.next()
+    expect(first.done).toBe(false)
+    await gen.return(undefined)
+    expect(closed).toBe(true)
+  })
 })
