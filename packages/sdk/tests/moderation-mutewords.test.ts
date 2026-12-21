@@ -1372,5 +1372,107 @@ describe(`matchMuteWords`, () => {
       )
       expect(res.causes.find((c) => c.type === 'mute-word')).toBeDefined()
     })
+
+    it(`matches outer media alt text on recordWithMedia even when quoted record is unavailable`, () => {
+      const recordWithMediaView: $Typed<app.bsky.embed.recordWithMedia.View> = {
+        $type: 'app.bsky.embed.recordWithMedia#view',
+        record: {
+          $type: 'app.bsky.embed.record#view',
+          record: {
+            $type: 'app.bsky.embed.record#viewNotFound',
+            uri: 'at://did:web:dave.test/app.bsky.feed.post/missing',
+            notFound: true,
+          },
+        },
+        media: galleryView(['contains badword in outer media']),
+      }
+      const res = moderatePost(
+        mock.postView({
+          record: mock.post({ text: 'outer post' }),
+          embed: recordWithMediaView,
+          author: bob,
+          labels: [],
+        }),
+        galleryMuteOpts(),
+      )
+      expect(res.causes.find((c) => c.type === 'mute-word')).toBeDefined()
+    })
+
+    it(`evaluates exclude-following on recordWithMedia outer media against the outer post author`, () => {
+      const followedCarol = mock.profileViewBasic({
+        handle: 'carol.test',
+        displayName: 'Carol',
+        viewer: {
+          following: 'at://did:web:alice.test/app.bsky.graph.follow/1',
+        },
+      })
+      const recordWithMediaView: $Typed<app.bsky.embed.recordWithMedia.View> = {
+        $type: 'app.bsky.embed.recordWithMedia#view',
+        record: {
+          $type: 'app.bsky.embed.record#view',
+          record: {
+            $type: 'app.bsky.embed.record#viewRecord',
+            uri: 'at://did:web:carol.test/app.bsky.feed.post/inner',
+            cid: FAKE_CID,
+            author: followedCarol,
+            value: mock.post({ text: 'inner content' }),
+            labels: [],
+            indexedAt: currentDatetimeString(),
+          },
+        },
+        media: galleryView(['contains badword in outer media']),
+      }
+      const opts = galleryMuteOpts()
+      opts.prefs.mutedWords = [
+        {
+          value: 'badword',
+          targets: ['content'],
+          actorTarget: 'exclude-following',
+        },
+      ]
+      // Unfollowed outer author (bob) quoting followed author (carol) -> must mute
+      const resUnfollowedOuter = moderatePost(
+        mock.postView({
+          record: mock.post({ text: 'outer post' }),
+          embed: recordWithMediaView,
+          author: bob,
+          labels: [],
+        }),
+        opts,
+      )
+      expect(
+        resUnfollowedOuter.causes.find((c) => c.type === 'mute-word'),
+      ).toBeDefined()
+
+      // Followed outer author (followedCarol) quoting unfollowed author (bob) -> must not mute
+      const recordWithMediaFollowedOuter: $Typed<app.bsky.embed.recordWithMedia.View> =
+        {
+          ...recordWithMediaView,
+          record: {
+            $type: 'app.bsky.embed.record#view',
+            record: {
+              $type: 'app.bsky.embed.record#viewRecord',
+              uri: 'at://did:web:bob.test/app.bsky.feed.post/inner',
+              cid: FAKE_CID,
+              author: bob,
+              value: mock.post({ text: 'inner content' }),
+              labels: [],
+              indexedAt: currentDatetimeString(),
+            },
+          },
+        }
+      const resFollowedOuter = moderatePost(
+        mock.postView({
+          record: mock.post({ text: 'outer post' }),
+          embed: recordWithMediaFollowedOuter,
+          author: followedCarol,
+          labels: [],
+        }),
+        opts,
+      )
+      expect(
+        resFollowedOuter.causes.find((c) => c.type === 'mute-word'),
+      ).toBeUndefined()
+    })
   })
 })
