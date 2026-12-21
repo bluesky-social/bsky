@@ -168,11 +168,20 @@ export async function* streamSegment(
     }
 
     if (resuming) {
-      // 206 = same generation, safe to continue. Anything else (200 = full
+      // 206 = same generation, safe to continue. Retryable 5xx/429 responses
+      // back off and retry the same Range; anything else (e.g. 200 = full
       // fresh body: ETag changed via compaction, or Range ignored) cannot be
       // spliced onto already-yielded bytes — drain and throw.
       if (res.status !== 206) {
         await res.body?.cancel()
+        if (attempt < policy.maxAttempts && isRetryableStatus(res.status)) {
+          await notifyAndWait(
+            new DownloadError(`HTTP ${res.status}`, { status: res.status }),
+            attempt,
+            res.headers,
+          )
+          continue
+        }
         throw new DownloadError(
           `jetstream: getSegment ${name} resume returned HTTP ${res.status} (not 206); cannot splice`,
           { status: res.status },
@@ -217,11 +226,13 @@ export async function* streamSegment(
     }
 
     const reader = res.body.getReader()
+    let streamDone = false
+    let streamErr: unknown
     try {
       for (;;) {
         const { value, done } = await reader.read()
         if (done) {
-          reader.releaseLock()
+          streamDone = true
           return // whole segment streamed
         }
         if (value && value.length) {
@@ -230,18 +241,28 @@ export async function* streamSegment(
         }
       }
     } catch (err) {
-      // mid-stream break: reconnect with Range + If-Range on the next pass
-      reader.releaseLock()
-      if (isAbortError(err)) throw err
-      // Without a captured etag there is no safe If-Range — refuse to resume.
-      if (!etag || attempt >= policy.maxAttempts || !isRetryableError(err)) {
-        throw new DownloadError(`jetstream: getSegment ${name} stream failed`, {
-          cause: err,
-        })
+      streamErr = err
+    } finally {
+      if (!streamDone) {
+        await reader.cancel().catch(() => {})
       }
-      await notifyAndWait(err, attempt)
-      continue
+      reader.releaseLock()
     }
+
+    // mid-stream break: reconnect with Range + If-Range on the next pass
+    if (isAbortError(streamErr)) throw streamErr
+    // Without a captured etag there is no safe If-Range — refuse to resume.
+    if (
+      !etag ||
+      attempt >= policy.maxAttempts ||
+      !isRetryableError(streamErr)
+    ) {
+      throw new DownloadError(`jetstream: getSegment ${name} stream failed`, {
+        cause: streamErr,
+      })
+    }
+    await notifyAndWait(streamErr, attempt)
+    continue
   }
 }
 

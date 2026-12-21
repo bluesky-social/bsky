@@ -209,6 +209,81 @@ describe('streamSegment', () => {
       seenHeaders[1]?.['Range'] ?? seenHeaders[1]?.['range'],
     ).toBeUndefined()
   })
+
+  it('cancels and unlocks the response body when the consumer stops early', async () => {
+    let cancelled = false
+    let capturedBody: ReadableStream<Uint8Array> | undefined
+    let pulls = 0
+    const fetchImpl = (async () => {
+      capturedBody = new ReadableStream<Uint8Array>({
+        pull(c) {
+          pulls++
+          if (pulls === 1) c.enqueue(new Uint8Array([1, 2]))
+          else c.enqueue(new Uint8Array([3, 4]))
+        },
+        cancel() {
+          cancelled = true
+        },
+      })
+      return new Response(capturedBody, { status: 200 })
+    }) as unknown as typeof fetch
+
+    const gen = streamSegment('https://h', 'seg_0.jss', fetchImpl)
+    const first = await gen.next()
+    expect(first.done).toBe(false)
+    expect(capturedBody?.locked).toBe(true)
+
+    await gen.return(undefined)
+    expect(cancelled).toBe(true)
+    expect(capturedBody?.locked).toBe(false)
+  })
+
+  it('retries transient 5xx responses during Range resume before splicing 206', async () => {
+    let attempt = 0
+    const seenHeaders: Array<Record<string, string>> = []
+    const fetchImpl = (async (
+      _url: string | URL,
+      init?: { headers?: Record<string, string> },
+    ) => {
+      attempt++
+      seenHeaders.push({ ...(init?.headers ?? {}) })
+      if (attempt === 1) {
+        let pulls = 0
+        const body = new ReadableStream<Uint8Array>({
+          pull(c) {
+            pulls++
+            if (pulls === 1) c.enqueue(new Uint8Array([1, 2]))
+            else c.error(new Error('conn reset'))
+          },
+        })
+        return new Response(body, { status: 200, headers: { etag: '"abc"' } })
+      }
+      if (attempt === 2) {
+        return new Response('temporarily unavailable', { status: 503 })
+      }
+      const body = new ReadableStream<Uint8Array>({
+        start(c) {
+          c.enqueue(new Uint8Array([3, 4]))
+          c.close()
+        },
+      })
+      return new Response(body, {
+        status: 206,
+        headers: { etag: '"abc"', 'content-range': 'bytes 2-3/4' },
+      })
+    }) as unknown as typeof fetch
+
+    const chunks = await collect(
+      streamSegment('https://h', 'seg_0.jss', fetchImpl, undefined, {
+        baseDelayMs: 1,
+        maxDelayMs: 1,
+      }),
+    )
+    expect(attempt).toBe(3)
+    expect(chunks.flatMap((c) => [...c])).toEqual([1, 2, 3, 4])
+    expect(seenHeaders[2]?.['Range']).toBe('bytes=2-')
+    expect(seenHeaders[2]?.['If-Range']).toBe('"abc"')
+  })
 })
 
 it('throws (cannot splice) when a 206 resume starts at the wrong offset', async () => {

@@ -102,37 +102,46 @@ export async function* streamSegmentFrames(
     return out
   }
 
-  if (!(await ensure(RESERVED_HEADER_BYTES))) {
-    throw new MalformedError('segment ended before header')
-  }
-  const headerBytes = takeBytes(RESERVED_HEADER_BYTES)
-  const h = readSealedHeader(headerBytes)
-  let consumed = RESERVED_HEADER_BYTES
-
-  let emitted = 0
-  while (consumed < h.footerOffset && emitted < h.blockCount) {
-    if (!(await ensure(LENGTH_PREFIX))) {
-      throw new MalformedError('segment ended before frame length')
+  try {
+    if (!(await ensure(RESERVED_HEADER_BYTES))) {
+      throw new MalformedError('segment ended before header')
     }
-    const prefix = takeBytes(LENGTH_PREFIX)
-    const frameLen = Number(
-      new DataView(prefix.buffer, prefix.byteOffset, 8).getBigUint64(0, true),
-    )
-    if (frameLen < 0 || consumed + LENGTH_PREFIX + frameLen > h.footerOffset) {
+    const headerBytes = takeBytes(RESERVED_HEADER_BYTES)
+    const h = readSealedHeader(headerBytes)
+    let consumed = RESERVED_HEADER_BYTES
+
+    let emitted = 0
+    while (consumed < h.footerOffset && emitted < h.blockCount) {
+      if (!(await ensure(LENGTH_PREFIX))) {
+        throw new MalformedError('segment ended before frame length')
+      }
+      const prefix = takeBytes(LENGTH_PREFIX)
+      const frameLen = Number(
+        new DataView(prefix.buffer, prefix.byteOffset, 8).getBigUint64(0, true),
+      )
+      if (
+        frameLen < 0 ||
+        consumed + LENGTH_PREFIX + frameLen > h.footerOffset
+      ) {
+        throw new MalformedError(
+          `frame ${emitted} length ${frameLen} exceeds footer`,
+        )
+      }
+      if (!(await ensure(frameLen))) {
+        throw new MalformedError(`segment ended mid-frame ${emitted}`)
+      }
+      const frame = takeBytes(frameLen)
+      consumed += LENGTH_PREFIX + frameLen
+      emitted++
+      yield frame
+    }
+    if (emitted !== h.blockCount) {
       throw new MalformedError(
-        `frame ${emitted} length ${frameLen} exceeds footer`,
+        `expected ${h.blockCount} frames, got ${emitted}`,
       )
     }
-    if (!(await ensure(frameLen))) {
-      throw new MalformedError(`segment ended mid-frame ${emitted}`)
-    }
-    const frame = takeBytes(frameLen)
-    consumed += LENGTH_PREFIX + frameLen
-    emitted++
-    yield frame
-  }
-  if (emitted !== h.blockCount) {
-    throw new MalformedError(`expected ${h.blockCount} frames, got ${emitted}`)
+  } finally {
+    await iter.return?.()
   }
 }
 
