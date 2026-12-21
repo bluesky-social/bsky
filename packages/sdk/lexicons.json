@@ -1187,7 +1187,7 @@
     },
     "chat.bsky.moderation.subscribeModEvents": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/chat.bsky.moderation.subscribeModEvents",
-      "cid": "bafyreif2vevked4t7d26hslkygtfk3cq2vgu2p2z6ubwzckasu4ufpqf5e"
+      "cid": "bafyreic3jewuxvdoakjse6xabzs4cgexppojadnwnygzdsutblds7gejgu"
     },
     "chat.bsky.moderation.updateActorAccess": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/chat.bsky.moderation.updateActorAccess",
