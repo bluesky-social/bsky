@@ -268,7 +268,7 @@ export class RichText {
       return this
     }
 
-    const numCharsAdded = insertText.length
+    const numCharsAdded = new UnicodeString(insertText).length
     for (const ent of this.facets) {
       // see comment at top of file for labels of each scenario
       // scenario A (before)
