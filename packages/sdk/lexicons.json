@@ -459,7 +459,7 @@
     },
     "app.bsky.contact.sendNotification": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.contact.sendNotification",
-      "cid": "bafyreihxlxdywrq476b2o7r2mcw6zbiyytb3xvgoptjthbmvndgmk4lnmy"
+      "cid": "bafyreiaq53ttnfpsqcvhh22n3w6vqlsgiwcxlfeyi3tu35pz6vgi3bwiba"
     },
     "app.bsky.contact.startPhoneVerification": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.contact.startPhoneVerification",
