@@ -1,5 +1,17 @@
 # @atproto/api
 
+## 2.0.1
+
+### Patch Changes
+
+- [#147](https://github.com/bluesky-social/bsky/pull/147) [`0c6a923`](https://github.com/bluesky-social/bsky/commit/0c6a923225cff484ccfcd5dbcf53a4ea8a9c0b17) Thanks [@foysalit](https://github.com/foysalit)! - Only apply labels that have a definition when computing moderation decisions.
+
+- [#140](https://github.com/bluesky-social/bsky/pull/140) [`f308fa0`](https://github.com/bluesky-social/bsky/commit/f308fa0a03c689d1aae28239979028292055437c) Thanks [@rafaeleyng](https://github.com/rafaeleyng)! - Sync the deprecation notice for `chat.bsky.moderation.subscribeModEvents`.
+
+- [#137](https://github.com/bluesky-social/bsky/pull/137) [`54361bc`](https://github.com/bluesky-social/bsky/commit/54361bce6296160fee0f836b992013e9cdf40b75) Thanks [@estrattonbailey](https://github.com/estrattonbailey)! - Sync installed lexicons with the canonical schemas, including profile banners, external embed validation errors, recommendation IDs, and the post view-count description.
+
+- [#142](https://github.com/bluesky-social/bsky/pull/142) [`c9ff1a8`](https://github.com/bluesky-social/bsky/commit/c9ff1a861d434533fc049c7df13d66716aed3d9c) Thanks [@rafaeleyng](https://github.com/rafaeleyng)! - Deprecate `app.bsky.contact.sendNotification` in favor of `internal.bsky.contact.sendNotification`.
+
 ## 2.0.0
 
 ### Major Changes
