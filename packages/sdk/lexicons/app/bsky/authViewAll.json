@@ -40,6 +40,7 @@
             "app.bsky.feed.getRepostedBy",
             "app.bsky.feed.getSuggestedFeeds",
             "app.bsky.feed.getTimeline",
+            "app.bsky.feed.getTopicFeed",
             "app.bsky.feed.searchPosts",
             "app.bsky.feed.searchPostsV2",
             "app.bsky.feed.searchTopics",
