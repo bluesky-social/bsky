@@ -1,0 +1,48 @@
+{
+  "lexicon": 1,
+  "id": "app.bsky.feed.getTopicFeed",
+  "defs": {
+    "main": {
+      "type": "query",
+      "description": "Get a chronological feed of posts that declared the given topic. Posts are returned newest first. Does not require auth.",
+      "parameters": {
+        "type": "params",
+        "required": ["topic"],
+        "properties": {
+          "topic": {
+            "type": "string",
+            "maxLength": 1000,
+            "maxGraphemes": 100,
+            "description": "The topic to return posts for, matched against the topic value declared on each post."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 25
+          },
+          "cursor": {
+            "type": "string"
+          }
+        }
+      },
+      "output": {
+        "encoding": "application/json",
+        "schema": {
+          "type": "object",
+          "required": ["posts"],
+          "properties": {
+            "cursor": { "type": "string" },
+            "posts": {
+              "type": "array",
+              "items": {
+                "type": "ref",
+                "ref": "app.bsky.feed.defs#postView"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
