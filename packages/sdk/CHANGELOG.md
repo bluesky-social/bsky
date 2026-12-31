@@ -1,5 +1,11 @@
 # @atproto/api
 
+## 2.0.2
+
+### Patch Changes
+
+- [#135](https://github.com/bluesky-social/bsky/pull/135) [`2a7e43a`](https://github.com/bluesky-social/bsky/commit/2a7e43ad8a2bb82098dccfea48f312ab32086f15) Thanks [@mozzius](https://github.com/mozzius)! - Speed up `matchMuteWords` (and so `moderatePost`) by preparing each muted word once per `mutedWords` array instead of once per post, and reading the clock at most once per call for expiring words. Matches are unchanged, except that all expiry checks within one call now use the same timestamp.
+
 ## 2.0.1
 
 ### Patch Changes
