@@ -1,7 +1,11 @@
 import type { AtprotoDid, HandleResolver } from '@atproto-labs/handle-resolver'
 import { describe, expect, it } from 'vitest'
 import { app } from '../src/lexicons/index.js'
-import { RichText, RichTextSegment } from '../src/rich-text/index.js'
+import {
+  RichText,
+  RichTextSegment,
+  isValidDomain,
+} from '../src/rich-text/index.js'
 import { is$typedObject } from '../src/utils/types.js'
 
 const isLink = <T extends Record<string, unknown>>(f: T) =>
@@ -467,6 +471,58 @@ function segmentToOutput(segment: RichTextSegment): string[] {
   }
   return [segment.text]
 }
+
+describe('isValidDomain', () => {
+  it.each([
+    'example.com',
+    'alice.bsky.social',
+    'example.co.uk',
+    'EXAMPLE.com',
+    '.com',
+    'a..com',
+    // unicode TLDs are listed, their punycode forms are not
+    'example.\u0440\u0444',
+  ])('accepts %j', (str) => {
+    expect(isValidDomain(str)).toBe(true)
+  })
+
+  it.each([
+    '',
+    // no dot, including a bare TLD
+    'example',
+    'com',
+    'examplecom',
+    // trailing dot
+    '.',
+    'com.',
+    'example.com.',
+    // the last label has to match a whole TLD
+    'example.notatld',
+    'example.xcom',
+    'example.comx',
+    'com.example',
+    'example.com/page',
+    'example.com ',
+    'example.xn--p1ai',
+    // case-sensitive
+    'example.COM',
+    // names on Object.prototype
+    'example.constructor',
+  ])('rejects %j', (str) => {
+    expect(isValidDomain(str)).toBe(false)
+  })
+
+  it('decides which bare domains and mentions become facets', () => {
+    const rt = new RichText({
+      text: '@alice.com @alice.notatld @alice.COM @com a.co.uk a.notatld a.COM',
+    })
+    rt.detectFacetsWithoutResolution()
+    const detected = rt.facets?.map(({ index }) =>
+      rt.unicodeText.slice(index.byteStart, index.byteEnd),
+    )
+    expect(detected).toEqual(['@alice.com', 'a.co.uk'])
+  })
+})
 
 describe('detectFacets with Client', () => {
   it('resolves mentions using a Client instance', async () => {
