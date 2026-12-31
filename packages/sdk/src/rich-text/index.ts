@@ -1,3 +1,4 @@
+export { isValidDomain } from './detection.js'
 export { RichText, RichTextSegment } from './rich-text.js'
 export type {
   Entity,

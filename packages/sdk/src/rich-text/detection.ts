@@ -13,6 +13,8 @@ import {
 
 export type Facet = RichTextFacet.Main
 
+const TLD_SET = /*#__PURE__*/ new Set(TLDs)
+
 export function detectFacets(text: UnicodeString): Facet[] | undefined {
   let match
   const facets: Facet[] = []
@@ -138,12 +140,12 @@ export function detectFacets(text: UnicodeString): Facet[] | undefined {
   return facets.length > 0 ? facets : undefined
 }
 
-function isValidDomain(str: string): boolean {
-  return !!TLDs.find((tld) => {
-    const i = str.lastIndexOf(tld)
-    if (i === -1) {
-      return false
-    }
-    return str.charAt(i - 1) === '.' && i === str.length - tld.length
-  })
+/**
+ * Tests whether the last label of a bare hostname is a known TLD. Nothing else
+ * about the hostname is validated. The check is case-sensitive, and TLDs are
+ * lowercase, so lowercase the hostname first to accept `example.COM`.
+ */
+export function isValidDomain(str: string): boolean {
+  const dot = str.lastIndexOf('.')
+  return dot !== -1 && TLD_SET.has(str.slice(dot + 1))
 }
