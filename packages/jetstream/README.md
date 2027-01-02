@@ -10,7 +10,7 @@ Install the Jetstream client:
 npm install @bsky/jetstream @atproto/lex
 ```
 
-`@atproto/lex` is a peer dependency providing the lexicon type system that events are typed with.
+`@atproto/lex` is a peer dependency providing the lexicon type system that events are typed with. This version requires `@atproto/lex` `^0.8.0`.
 
 This package speaks Jetstream's v2 wire and supports all three of its consumption modes: `live()` for realtime events, `snapshot()` for the sealed archive of past events, and `replay()` for the archive followed by a seamless handoff to realtime. Consuming live events looks like:
 

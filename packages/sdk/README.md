@@ -8,6 +8,8 @@ Bluesky SDK built on [@atproto/lex](https://github.com/bluesky-social/atproto/tr
 npm install @bsky/sdk @atproto/lex
 ```
 
+`@atproto/lex` is a peer dependency. This version of `@bsky/sdk` requires `@atproto/lex` `^0.8.0`.
+
 `@atproto/lex` provides the `Client` class that powers all API calls. `@bsky/sdk` provides the Bluesky-specific lexicons, actions, and utilities.
 
 ## Getting started

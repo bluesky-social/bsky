@@ -163,6 +163,23 @@ describe('moderateViewExternal', () => {
     },
   )
 
+  it('treats the author of a permissioned space record as its owner', () => {
+    const subject = viewExternal()
+    subject.associatedRefs = [
+      {
+        uri: `at:space/did:web:space.test/com.example.space/self/${OWNER_DID}/site.standard.document/article`,
+        cid: FAKE_CID,
+      },
+    ]
+
+    const res = moderateViewExternal(subject, {
+      ...opts,
+      userDid: OWNER_DID,
+    })
+    expect(res.did).toBe(OWNER_DID)
+    expect(res.isMe).toBe(true)
+  })
+
   it('does not treat a handle-based record URI as an owner DID', () => {
     const subject = viewExternal({ labels: [label('porn', LABELER_DID)] })
     subject.associatedRefs = [

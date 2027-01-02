@@ -1,5 +1,45 @@
 # @atproto/api
 
+## 2.0.1
+
+### Patch Changes
+
+- [#147](https://github.com/bluesky-social/bsky/pull/147) [`0c6a923`](https://github.com/bluesky-social/bsky/commit/0c6a923225cff484ccfcd5dbcf53a4ea8a9c0b17) Thanks [@foysalit](https://github.com/foysalit)! - Only apply labels that have a definition when computing moderation decisions.
+
+- [#140](https://github.com/bluesky-social/bsky/pull/140) [`f308fa0`](https://github.com/bluesky-social/bsky/commit/f308fa0a03c689d1aae28239979028292055437c) Thanks [@rafaeleyng](https://github.com/rafaeleyng)! - Sync the deprecation notice for `chat.bsky.moderation.subscribeModEvents`.
+
+- [#137](https://github.com/bluesky-social/bsky/pull/137) [`54361bc`](https://github.com/bluesky-social/bsky/commit/54361bce6296160fee0f836b992013e9cdf40b75) Thanks [@estrattonbailey](https://github.com/estrattonbailey)! - Sync installed lexicons with the canonical schemas, including profile banners, external embed validation errors, recommendation IDs, and the post view-count description.
+
+- [#142](https://github.com/bluesky-social/bsky/pull/142) [`c9ff1a8`](https://github.com/bluesky-social/bsky/commit/c9ff1a861d434533fc049c7df13d66716aed3d9c) Thanks [@rafaeleyng](https://github.com/rafaeleyng)! - Deprecate `app.bsky.contact.sendNotification` in favor of `internal.bsky.contact.sendNotification`.
+
+## 2.0.0
+
+### Major Changes
+
+- [#134](https://github.com/bluesky-social/bsky/pull/134) [`8e04152`](https://github.com/bluesky-social/bsky/commit/8e0415208128695bfb802a1e92c73996ba965439) Thanks [@mozzius](https://github.com/mozzius)! - **Breaking peer change:** require `@atproto/lex` `^0.8.0` (was `^0.3.0`), and move `@bsky/sdk` to `@atproto/syntax` `^0.8.0`. Upgrade `@atproto/lex` alongside this release; lex 0.3 consumers stay on the previous major.
+
+  Lex 0.8 widens `AtUriString` to include permissioned space URIs (`at:space/...`). The SDK's record delete and unblock actions now throw a `TypeError` for a space URI instead of sending the space DID to the PDS as the repo, and moderation attributes lists and external-view records in a space to their author rather than the space.
+
+  Migrate the SDK lexicon manifest to version 2, listing every vendored schema as a root so newer installers keep them, and run code generation with `--pretty`. The generated lexicon code is unchanged.
+
+## 1.8.0
+
+### Minor Changes
+
+- [#131](https://github.com/bluesky-social/bsky/pull/131) [`d6386cd`](https://github.com/bluesky-social/bsky/commit/d6386cd19f43d8ffb825af90a652f8c0fa1a69d7) Thanks [@estrattonbailey](https://github.com/estrattonbailey)! - Sync vendored lexicons for author-selected post topics: `topic` on `app.bsky.feed.post` and `app.bsky.draft.defs#draftPost`, the `topics` filter on `app.bsky.feed.searchPostsV2`, the new `app.bsky.feed.searchTopics` query, and its inclusion in the `authFullApp` and `authViewAll` permission sets.
+
+## 1.7.0
+
+### Minor Changes
+
+- [#124](https://github.com/bluesky-social/bsky/pull/124) [`67f3069`](https://github.com/bluesky-social/bsky/commit/67f306963d12588589443b1b674b38964f1e88a2) Thanks [@ds-boyce](https://github.com/ds-boyce)! - Add the account-level hidePostViewCounts app-state preference and a setter that preserves other preferences.
+
+## 1.6.0
+
+### Minor Changes
+
+- [#114](https://github.com/bluesky-social/bsky/pull/114) [`766b1bf`](https://github.com/bluesky-social/bsky/commit/766b1bf2e23ab68034f2220851c0cc55160a2d90) Thanks [@mozzius](https://github.com/mozzius)! - Sync vendored lexicons with the network, including `editedAt` on post views, `getPostVersions`, new video upload endpoints, updated ozone report and queue definitions, and the expanded `authFullApp` and `authViewAll` permission sets.
+
 ## 1.5.3
 
 ### Patch Changes

@@ -49,6 +49,7 @@ export interface BskyPreferences {
     activeProgressGuide: BskyAppProgressGuide | undefined
     nuxs: Nux[]
     isBetaUser?: boolean
+    hidePostViewCounts?: boolean
   }
   postInteractionSettings: PostInteractionSettingsPref
   verificationPrefs: VerificationPrefs

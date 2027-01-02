@@ -321,6 +321,28 @@ describe('getEmbedExternalView', () => {
     ).toBe(false)
   })
 
+  it('validates enrichment errors while allowing future error codes', () => {
+    const schema = getEmbedExternalView.$output.schema
+    const body: app.bsky.embed.getEmbedExternalView.$OutputBody = {
+      validationErrors: [
+        { code: 'UrlMismatch', message: 'URL does not match' },
+      ],
+    }
+    expect(schema.matches(body)).toBe(true)
+    expect(
+      schema.matches({
+        validationErrors: [{ code: 'FutureError', message: 'A new failure' }],
+      }),
+    ).toBe(true)
+    for (const error of [
+      { code: 'UrlMismatch' },
+      { message: 'URL does not match' },
+      { code: 42, message: 'URL does not match' },
+    ]) {
+      expect(schema.matches({ validationErrors: [error] })).toBe(false)
+    }
+  })
+
   it('accepts empty, legacy, verified, and unverified responses', () => {
     const schema = getEmbedExternalView.$output.schema
     expect(schema.matches({})).toBe(true)

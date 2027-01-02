@@ -1,10 +1,10 @@
-import { AtUri } from '@atproto/syntax'
 import type { ProfileViewBasic } from '../../lexicons/app/bsky/actor/defs.defs.js'
 import { ModerationDecision } from '../decision.js'
 import {
   type ModerationOpts,
   type ModerationSubjectUserList,
 } from '../types.js'
+import { recordOwner } from '../util.js'
 import { decideAccount } from './account.js'
 import { decideProfile } from './profile.js'
 
@@ -35,7 +35,7 @@ export function decideUserList(
     )
   }
 
-  const creatorDid = new AtUri(subject.uri).hostname
+  const creatorDid = recordOwner(subject.uri)
   acc.setDid(creatorDid)
   acc.setIsMe(creatorDid === opts.userDid)
   if (subject.labels?.length) {

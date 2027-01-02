@@ -1,5 +1,5 @@
 import type { ListViewBasic } from '../lexicons/app/bsky/graph/defs.defs.js'
-import { type KnownLabelValue, LABELS } from './const/labels.js'
+import { LABELS } from './const/labels.js'
 import { type MuteWordMatch } from './mutewords.js'
 import {
   BLOCK_BEHAVIOR,
@@ -17,6 +17,16 @@ import {
   NOOP_BEHAVIOR,
 } from './types.js'
 import { ModerationUI } from './ui.js'
+
+// Reads a property set on the object itself, never an inherited one.
+function own<T>(
+  obj: { readonly [key: string]: T } | undefined,
+  key: string,
+): T | undefined {
+  return obj && Object.prototype.hasOwnProperty.call(obj, key)
+    ? obj[key]
+    : undefined
+}
 
 enum ModerationBehaviorSeverity {
   High,
@@ -251,11 +261,12 @@ export class ModerationDecision {
   addLabel(target: LabelTarget, label: Label, opts: ModerationOpts) {
     // look up the label definition (LABELS lookup may miss: label.val is an
     // arbitrary string while LABELS is keyed by KnownLabelValue)
-    // cast required for object key indexing; returns undefined if not a known label
-    const knownLabelDef: InterpretedLabelValueDefinition | undefined =
-      LABELS[label.val as KnownLabelValue]
+    const knownLabelDef: InterpretedLabelValueDefinition | undefined = own(
+      LABELS,
+      label.val,
+    )
     const labelDef = CUSTOM_LABEL_VALUE_RE.test(label.val)
-      ? opts.labelDefs?.[label.src]?.find(
+      ? own(opts.labelDefs, label.src)?.find(
           (def) => def.identifier === label.val,
         ) || knownLabelDef
       : knownLabelDef
@@ -286,10 +297,11 @@ export class ModerationDecision {
       !opts.prefs.adultContentEnabled
     ) {
       labelPref = 'hide'
-    } else if (labeler?.labels[labelDef.identifier]) {
-      labelPref = labeler?.labels[labelDef.identifier]
-    } else if (opts.prefs.labels[labelDef.identifier]) {
-      labelPref = opts.prefs.labels[labelDef.identifier]
+    } else {
+      labelPref =
+        own(labeler?.labels, labelDef.identifier) ||
+        own(opts.prefs.labels, labelDef.identifier) ||
+        labelPref
     }
 
     // ignore labels the user has asked to ignore

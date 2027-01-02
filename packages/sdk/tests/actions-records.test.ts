@@ -2,6 +2,7 @@ import { Client } from '@atproto/lex'
 import { describe, expect, it } from 'vitest'
 import {
   blockActor,
+  deletePost,
   follow,
   like,
   muteActor,
@@ -68,6 +69,41 @@ describe('record actions', () => {
     expect(body.collection).toBe('app.bsky.feed.like')
     expect(body.record.subject.uri).toBe('at://did:plc:a/app.bsky.feed.post/1')
   })
+
+  it('deletePost deletes from the repo named by the URI', async () => {
+    const { client, calls } = fakeClient({
+      'com.atproto.repo.deleteRecord': () => ({}),
+    })
+    await client.call(
+      deletePost,
+      'at://did:plc:other/app.bsky.feed.post/3jzfcijpj2z2a',
+    )
+    expect(calls[0].nsid).toBe('com.atproto.repo.deleteRecord')
+    expect(calls[0].body).toMatchObject({
+      repo: 'did:plc:other',
+      collection: 'app.bsky.feed.post',
+      rkey: '3jzfcijpj2z2a',
+    })
+  })
+
+  it.each([
+    ['deletePost', deletePost],
+    ['unblockActor', unblockActor],
+  ] as const)(
+    '%s rejects permissioned space URIs without calling the PDS',
+    async (_name, action) => {
+      const { client, calls } = fakeClient({
+        'com.atproto.repo.deleteRecord': () => ({}),
+      })
+      await expect(
+        client.call(
+          action,
+          'at:space/did:plc:space/com.example.space/self/did:plc:test/app.bsky.feed.post/3jzfcijpj2z2a',
+        ),
+      ).rejects.toThrow(TypeError)
+      expect(calls).toHaveLength(0)
+    },
+  )
 
   it('upsertProfile merges updates over existing record with swap retry', async () => {
     let putCount = 0

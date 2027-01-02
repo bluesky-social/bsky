@@ -21,6 +21,7 @@
           "maxGraphemes": 2000,
           "maxLength": 20000
         },
+        "banner": { "type": "string", "format": "uri" },
         "associated": {
           "type": "ref",
           "ref": "#profileAssociated"
@@ -69,6 +70,7 @@
           "maxGraphemes": 2000,
           "maxLength": 20000
         },
+        "banner": { "type": "string", "format": "uri" },
         "associated": {
           "type": "ref",
           "ref": "#profileAssociated"
@@ -647,6 +649,10 @@
         "activeProgressGuide": {
           "type": "ref",
           "ref": "#bskyAppProgressGuide"
+        },
+        "hidePostViewCounts": {
+          "type": "boolean",
+          "description": "Hide post view counts in the app. Defaults to false."
         },
         "isBetaUser": {
           "description": "Indicates if the user is participating in the beta features program.",

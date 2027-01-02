@@ -18,6 +18,25 @@ describe('generated lexicons', () => {
     ).toBe(false)
   })
 
+  it('validates optional banners on basic and standard profile views', () => {
+    const profile = {
+      did: 'did:plc:ewvi7nxzyoun6zhxrhs64oiz',
+      handle: 'alice.test',
+    } as const
+    for (const schema of [
+      app.bsky.actor.defs.profileViewBasic,
+      app.bsky.actor.defs.profileView,
+    ]) {
+      const withBanner = schema.build({
+        ...profile,
+        banner: 'https://example.test/banner.png',
+      })
+      expect(schema.matches(profile)).toBe(true)
+      expect(schema.matches(withBanner)).toBe(true)
+      expect(schema.matches({ ...withBanner, banner: 'not a uri' })).toBe(false)
+    }
+  })
+
   it('accepts video alt text longer than 1,000 graphemes', () => {
     const alt = 'a'.repeat(1_814)
 
